@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Key 配置 - AI 智能聊天室</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            --secondary-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --surface-color: #ffffff;
+            --background-color: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 24px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: white;
+            color: #6366f1;
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 28px;
+        }
+
+        .provider-card {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .provider-card:hover {
+            border-color: #6366f1;
+            box-shadow: var(--shadow-md);
+        }
+
+        .provider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .provider-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-badge.configured {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.not-configured {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .masked-key {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--background-color);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--secondary-gradient);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--background-color);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-secondary);
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .help-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            border: 4px solid var(--border-color);
+            border-top: 4px solid #6366f1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .toggle-visibility {
+            cursor: pointer;
+            color: #6366f1;
+            font-size: 14px;
+            user-select: none;
+        }
+
+        .toggle-visibility:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 API Key 配置管理</h1>
+            <a href="/settings.html" class="back-button">← 返回模型管理</a>
+        </div>
+
+        <div class="content">
+            <div id="alert" class="alert"></div>
+            
+            <div id="providersContainer">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>載入中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const providers = {
+            openai: {
+                name: 'OpenAI',
+                helpUrl: 'https://platform.openai.com/api-keys',
+                fields: ['apiKey']
+            },
+            anthropic: {
+                name: 'Anthropic (Claude)',
+                helpUrl: 'https://console.anthropic.com/',
+                fields: ['apiKey']
+            },
+            google: {
+                name: 'Google (Gemini)',
+                helpUrl: 'https://aistudio.google.com/app/apikey',
+                fields: ['apiKey']
+            },
+            azure: {
+                name: 'Azure OpenAI',
+                helpUrl: 'https://portal.azure.com/',
+                fields: ['apiKey', 'endpoint', 'deploymentName', 'apiVersion']
+            },
+            cohere: {
+                name: 'Cohere',
+                helpUrl: 'https://dashboard.cohere.com/api-keys',
+                fields: ['apiKey']
+            },
+            mistral: {
+                name: 'Mistral AI',
+                helpUrl: 'https://console.mistral.ai/',
+                fields: ['apiKey']
+            }
+        };
+
+        let configData = {};
+
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config/keys');
+                configData = await response.json();
+                renderProviders();
+            } catch (error) {
+                showAlert('載入配置失敗: ' + error.message, 'error');
+            }
+        }
+
+        function renderProviders() {
+            const container = document.getElementById('providersContainer');
+            container.innerHTML = Object.entries(providers).map(([key, info]) => {
+                const config = configData[key] || {};
+                const isConfigured = config.configured || false;
+                
+                return `
+                    <div class="provider-card" id="card-${key}">
+                        <div class="provider-header">
+                            <span class="provider-name">${info.name}</span>
+                            <span class="status-badge ${isConfigured ? 'configured' : 'not-configured'}">
+                                ${isConfigured ? '✓ 已配置' : '未配置'}
+                            </span>
+                        </div>
+                        
+                        ${isConfigured ? `
+                            <div class="masked-key">
+                                <span id="key-${key}">${config.maskedKey}</span>
+                                <span class="toggle-visibility" onclick="toggleForm('${key}')">修改</span>
+                            </div>
+                            ${key === 'azure' && config.hasEndpoint ? '<p class="help-text">✓ Endpoint 已配置</p>' : ''}
+                            ${key === 'azure' && config.hasDeploymentName ? '<p class="help-text">✓ Deployment Name 已配置</p>' : ''}
+                            ${key === 'azure' && config.hasApiVersion ? '<p class="help-text">✓ API Version 已配置</p>' : ''}
+                        ` : ''}
+                        
+                        <div id="form-${key}" style="display: ${isConfigured ? 'none' : 'block'}">
+                            <div class="form-group">
+                                <label>API Key</label>
+                                <input 
+                                    type="password" 
+                                    id="input-apiKey-${key}" 
+                                    placeholder="輸入 API Key"
+                                    autocomplete="off"
+                                >
+                                <p class="help-text">
+                                    <a href="${info.helpUrl}" target="_blank" style="color: #6366f1;">
+                                        → 如何獲取 ${info.name} API Key
+                                    </a>
+                                </p>
+                            </div>
+                            
+                            ${key === 'azure' ? `
+                                <div class="form-group">
+                                    <label>Endpoint URL</label>
+                                    <input 
+                                        type="text" 
+                                        id="input-endpoint-${key}" 
+                                        placeholder="https://your-resource.openai.azure.com"
+                                    >
+                                </div>
+                                <div class="form-group">
+                                    <label>Deployment Name</label>
+                                    <input 
+                                        type="text" 
+                                        id="input-deploymentName-${key}" 
+                                        placeholder="gpt-4o"
+                                    >
+                                    <p class="help-text">在 Azure Portal 中創建的模型部署名稱</p>
+                                </div>
+                                <div class="form-group">
+                                    <label>API Version</label>
+                                    <input 
+                                        type="text" 
+                                        id="input-apiVersion-${key}" 
+                                        placeholder="2024-02-15-preview"
+                                        value="2024-02-15-preview"
+                                    >
+                                    <p class="help-text">Azure OpenAI API 版本，預設為 2024-02-15-preview</p>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="button-group">
+                                <button class="btn btn-primary" onclick="saveConfig('${key}')">
+                                    💾 保存配置
+                                </button>
+                                ${isConfigured ? `
+                                    <button class="btn btn-secondary" onclick="toggleForm('${key}')">
+                                        取消
+                                    </button>
+                                    <button class="btn btn-danger" onclick="deleteConfig('${key}')">
+                                        🗑️ 刪除
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleForm(provider) {
+            const form = document.getElementById(`form-${provider}`);
+            const isHidden = form.style.display === 'none';
+            form.style.display = isHidden ? 'block' : 'none';
+        }
+
+        async function saveConfig(provider) {
+            const apiKey = document.getElementById(`input-apiKey-${provider}`).value.trim();
+            
+            if (!apiKey) {
+                showAlert('請輸入 API Key', 'error');
+                return;
+            }
+
+            const data = { provider, apiKey };
+            
+            if (provider === 'azure') {
+                const endpoint = document.getElementById(`input-endpoint-${provider}`).value.trim();
+                const deploymentName = document.getElementById(`input-deploymentName-${provider}`).value.trim();
+                const apiVersion = document.getElementById(`input-apiVersion-${provider}`).value.trim();
+                
+                if (endpoint) {
+                    data.endpoint = endpoint;
+                }
+                if (deploymentName) {
+                    data.deploymentName = deploymentName;
+                }
+                if (apiVersion) {
+                    data.apiVersion = apiVersion;
+                }
+            }
+
+            try {
+                const response = await fetch('/api/config/keys', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(`✓ ${providers[provider].name} 配置已保存`, 'success');
+                    await loadConfig();
+                } else {
+                    showAlert('保存失敗: ' + (result.error || '未知錯誤'), 'error');
+                }
+            } catch (error) {
+                showAlert('保存失敗: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteConfig(provider) {
+            if (!confirm(`確定要刪除 ${providers[provider].name} 的配置嗎？`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/config/keys/${provider}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(`✓ ${providers[provider].name} 配置已刪除`, 'success');
+                    await loadConfig();
+                } else {
+                    showAlert('刪除失敗: ' + (result.error || '未知錯誤'), 'error');
+                }
+            } catch (error) {
+                showAlert('刪除失敗: ' + error.message, 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert ${type} show`;
+            alert.textContent = message;
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        // 頁面載入時獲取配置
+        loadConfig();
+    </script>
+</body>
+</html>

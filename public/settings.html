@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型管理中心 - AI 智能聊天室</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            --secondary-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --surface-color: #ffffff;
+            --background-color: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .config-button {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .config-button:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .model-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .model-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .model-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .provider-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.configured {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.not-configured {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .model-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .model-list li {
+            padding: 8px 0;
+            color: #666;
+            font-size: 14px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .model-list li:last-child {
+            border-bottom: none;
+        }
+
+        .local-model {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .model-info {
+            flex: 1;
+        }
+
+        .model-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .model-size {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .select-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .select-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .select-button.selected {
+            background: #27ae60;
+        }
+
+        .api-key-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .api-key-section h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .api-key-section p {
+            color: #856404;
+            line-height: 1.6;
+        }
+
+        .api-key-section code {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border: 2px solid #2196f3;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+            color: #1565c0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 模型管理中心</h1>
+            <div class="header-buttons">
+                <a href="/config.html" class="config-button">
+                    🔐 API Key 配置
+                </a>
+                <a href="/" class="back-button">返回聊天室</a>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="api-key-section">
+                <h3>⚠️ 配置雲端 API Key</h3>
+                <p>
+                    要使用雲端模型，需要在環境變數中配置對應的 API Key。<br>
+                    在 <code>docker-compose.yml</code> 的 <code>chat-app</code> 服務中添加環境變數：
+                </p>
+                <pre style="margin-top: 10px; background: white; padding: 15px; border-radius: 8px; overflow-x: auto;">
+environment:
+  - OLLAMA_URL=http://ollama:11434
+  - PORT=3000
+  - NODE_ENV=production
+  - OPENAI_API_KEY=your_openai_key
+  - ANTHROPIC_API_KEY=your_anthropic_key
+  - GOOGLE_API_KEY=your_google_key
+  - AZURE_API_KEY=your_azure_key
+  - AZURE_ENDPOINT=your_azure_endpoint
+  - COHERE_API_KEY=your_cohere_key
+  - MISTRAL_API_KEY=your_mistral_key</pre>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">📦 本地模型 (Ollama)</h2>
+                <div id="localModels">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>載入中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">☁️ 雲端模型</h2>
+                <div id="cloudModels" class="model-grid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>載入中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h3>📝 使用說明</h3>
+                <ol>
+                    <li>本地模型可直接使用，無需額外配置</li>
+                    <li>雲端模型需要配置對應的 API Key</li>
+                    <li>配置完 API Key 後，需要重啟容器：<code>docker compose restart chat-app</code></li>
+                    <li>在聊天界面選擇想要使用的模型即可開始對話</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSelection = JSON.parse(localStorage.getItem('selectedModel') || '{"provider":"ollama","model":"qwen2.5:0.5b"}');
+
+        async function loadModels() {
+            try {
+                const response = await fetch('/api/models/all');
+                const data = await response.json();
+
+                // 渲染本地模型
+                renderLocalModels(data.local);
+
+                // 渲染雲端模型
+                renderCloudModels(data.cloud);
+            } catch (error) {
+                console.error('載入模型失敗:', error);
+                document.getElementById('localModels').innerHTML = '<p style="color: red;">載入失敗，請稍後再試</p>';
+                document.getElementById('cloudModels').innerHTML = '<p style="color: red;">載入失敗，請稍後再試</p>';
+            }
+        }
+
+        function renderLocalModels(localData) {
+            const container = document.getElementById('localModels');
+            
+            if (!localData.models || localData.models.length === 0) {
+                container.innerHTML = '<p style="color: #666;">未檢測到本地模型，請先使用 Ollama 下載模型</p>';
+                return;
+            }
+
+            container.innerHTML = localData.models.map(model => `
+                <div class="local-model">
+                    <div class="model-info">
+                        <div class="model-name">${model.name}</div>
+                        <div class="model-size">${formatSize(model.size)}</div>
+                    </div>
+                    <button 
+                        class="select-button ${currentSelection.provider === 'ollama' && currentSelection.model === model.name ? 'selected' : ''}" 
+                        onclick="selectModel('ollama', '${model.name}')"
+                    >
+                        ${currentSelection.provider === 'ollama' && currentSelection.model === model.name ? '✓ 已選擇' : '選擇'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderCloudModels(cloudData) {
+            const container = document.getElementById('cloudModels');
+            
+            container.innerHTML = Object.entries(cloudData).map(([key, provider]) => `
+                <div class="model-card ${!provider.configured ? 'disabled' : ''}">
+                    <div class="model-header">
+                        <span class="provider-name">${provider.name}</span>
+                        <span class="status-badge ${provider.configured ? 'configured' : 'not-configured'}">
+                            ${provider.configured ? '✓ 已配置' : '未配置'}
+                        </span>
+                    </div>
+                    <ul class="model-list">
+                        ${provider.models.map(model => `
+                            <li>
+                                ${model}
+                                ${provider.configured ? `
+                                    <button 
+                                        class="select-button" 
+                                        style="float: right; padding: 4px 12px; font-size: 12px;"
+                                        onclick="selectModel('${key}', '${model}')"
+                                    >
+                                        ${currentSelection.provider === key && currentSelection.model === model ? '✓' : '選擇'}
+                                    </button>
+                                ` : ''}
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        function selectModel(provider, model) {
+            currentSelection = { provider, model };
+            localStorage.setItem('selectedModel', JSON.stringify(currentSelection));
+            
+            // 重新渲染以更新選擇狀態
+            loadModels();
+            
+            alert(`已選擇模型：${model}\n供應商：${provider}\n\n請返回聊天室開始對話`);
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return '未知';
+            const gb = bytes / (1024 * 1024 * 1024);
+            if (gb >= 1) return `${gb.toFixed(2)} GB`;
+            const mb = bytes / (1024 * 1024);
+            return `${mb.toFixed(2)} MB`;
+        }
+
+        // 頁面載入時獲取模型
+        loadModels();
+    </script>
+</body>
+</html>
